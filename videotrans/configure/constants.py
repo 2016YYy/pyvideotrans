@@ -157,6 +157,8 @@ STRAITLY_MODELS = "deepseek/deepseek-v4-1-flash-1017,claude-haiku-5-5,claude-son
 # Ids from the public https://inference.trymorse.ai/v1/models (2026-11-30), no key needed to list them.
 MORSE_MODELS = "deepseek/deepseek-v4.1-flash,z-ai/glm-5.3-uncensored,z-ai/glm-5.3,qwen/qwen3.8-27b-uncensored,deepseek/deepseek-v4-pro,moonshotai/kimi-k2.6,qwen/qwen3.6-35b-a3b,google/gemma-4-31b-it"
 OPENDESIGNGO_MODELS = "deepseek-v4.1-flash,deepseek-v4.1-flash-eco,deepseek-v4-pro,deepseek-v4-flash,claude-haiku-5.5,gpt-6-luna,glm-5.3-flash,kimi-k2.7-code,minimax-m3.1-flash,mimo-v2.6-flash,mimo-v2.6-pro"
+# Ids from GET https://api.impact-relay.com/v1/models (2026-12-06).
+IMPACTRELAY_MODELS = "deepseek-v4.1-flash-free,qwen3.8-27b-free,gpt-6-luna,gpt-6.1-terra,claude-haiku-5-5,gemini-3.5-flash-lite,gemini-3.8-flash,grok-4.7,claude-sonnet-5-5,gpt-6.2-sol"
 WORLDROUTER_MODELS = "deepseek-v4-flash,gpt-5.4-mini,gpt-5.4,claude-sonnet-4-6,claude-fable-5,claude-fable-5-1,claude-haiku-4-5,claude-haiku-5-5,claude-opus-4-6,claude-opus-4-7,claude-opus-4-8,claude-opus-5,claude-opus-5-5,claude-sonnet-5,claude-sonnet-5-5,deepseek-v3.2,deepseek-v4-pro,deepseek-v4-1-flash,ernie-5.0,glm-4.5-air,glm-4.6,glm-4.7,glm-4.7-flash,glm-5,glm-5.1,glm-5.2,glm-5.3,glm-5.3-flash,gpt-5.4-nano,gpt-5.4-pro,gpt-5.5,gpt-5.6-luna,gpt-5.6-sol,gpt-5.6-terra,gpt-6-astra,gpt-6-luna,gpt-6-sol,gpt-6.1-sol,gpt-6.1-terra,kimi-k2.6,kimi-k2.7-code,kimi-k3,MiniMax-M2.5,MiniMax-M2.7,MiniMax-M2.7-highspeed,MiniMax-M3"
 ATLASCLOUD_MODELS = "deepseek-ai/deepseek-v4-flash,zai-org/glm-5.3-flash,moonshotai/kimi-k2.6,qwen/qwen3.5-flash,minimaxai/minimax-m2.5"
 CheaperInference_MODELS = "gpt-5.4-mini,gpt-5.4,claude-sonnet-5,gemini-3.1-pro,deepseek-v4-flash"
@@ -240,12 +242,12 @@ no_proxy = ",".join([
 
 # -------------模型下载地址===========================================
 # 统一上传到  huggingface.co ，方便中国大陆直接使用国内镜像站 hf-mirror.com, github.com 国内下载极慢，几KB/s,无权威镜像站
-# whisper.cpp windows cuda
+# whisper.cpp windows cuda 内层有 whisper-cpp 文件夹 .zip
 WHISPER_CPP_URL_HF = '/mortimerme/repocollect/resolve/main/whisper-cpp-win32.zip?download=true'
-# windows vulkan
+# windows vulkan .zip
 WHISPER_CPP_VULKAN_URL_HF = '/mortimerme/repocollect/resolve/main/whisper-cpp-win32-vulkan.zip?download=true'
-# linux cuda
-WHISPER_CPP_LINUX_URL_HF = '/mortimerme/repocollect/resolve/main/whisper-cpp-linux.zip?download=true'
+# linux cuda gz
+WHISPER_CPP_LINUX_URL_HF = '/mortimerme/repocollect/resolve/main/whisper-cpp-linux.tar.gz?download=true'
 
 # 内置说话人下载地址
 BUILTINT_URL_HF = [
@@ -289,12 +291,14 @@ WHISPERCPP_MODEL_URL_HF = '/ggerganov/whisper.cpp/resolve/main/{}?download=true'
 # spacy_ontonotes.zip
 SPACY_URL_HF = '/mortimerme/repocollect/resolve/main/spacy_ontonotes.zip?download=true'
 
-# audio.cpp
+# audio.cpp 无内层目录，直接解压到 root_dir/audio_cpp
+# macos arm64 .tar.gz
 AUDIO_CPP_MAC_HF = "/mortimerme/repocollect/resolve/main/audiocpp-bin-macos-arm64-metal.tar.gz?download=true"
+# ubuntu x64 vulkan .tar.gz
 AUDIO_CPP_LINUX_VULKAN_HF = "/mortimerme/repocollect/resolve/main/audiocpp-bin-ubuntu-x64-vulkan-portable.tar.gz?download=true"
-# win vulkan
+# win vulkan .zip
 AUDIO_CPP_WIN_VULKAN_HF = "/mortimerme/repocollect/resolve/main/audiocpp-bin-windows-x64-vulkan-portable.zip?download=true"
-# win cuda12.4
+# win cuda12.4 .zip
 AUDIO_CPP_WIN_HF = "/mortimerme/repocollect/resolve/main/audiocpp-bin-windows-x64-cuda12.4.zip?download=true"
 
 AUDIO_CPP_MELBAND = "/audio-cpp/audio.cpp-gguf/resolve/main/Mel-Band-RoFormer-GGUF/mel-band-roformer-q8_0.gguf?download=true"
@@ -303,9 +307,14 @@ ZIPENHANCER_HF = "/mortimerme/repocollect/resolve/main/zipenhancer.safetensors?d
 
 HYMT2_GGUF_HF = "/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q8_0.gguf?download=true"
 
-LLAMA_MAC_ARM_VULKAN = "/mortimerme/repocollect/resolve/main/llama-bin-macos-arm64.zip?download=true"
-LLAMA_LINUX_VULKAN = "/mortimerme/repocollect/resolve/main/llama-bin-ubuntu-vulkan.zip?download=true"
+# llama  无内层目录，直接解压到 llama_cpp
+# llama mac arm64 .gz
+LLAMA_MAC_ARM_VULKAN = "/mortimerme/repocollect/resolve/main/llama-bin-macos-arm64.tar.gz?download=true"
+# ubuntu x64 vulkan .gz
+LLAMA_LINUX_VULKAN = "/mortimerme/repocollect/resolve/main/llama-bin-ubuntu-vulkan.tar.gz?download=true"
+# win cuda12.4 .zip
 LLAMA_WIN_CUDA = "/mortimerme/repocollect/resolve/main/llama-bin-win-cuda.zip?download=true"
+# win vulkan .zip
 LLAMA_WIN_VULKAN = "/mortimerme/repocollect/resolve/main/llama-bin-win-vulkan.zip?download=true"
 LLAMA_MODEL_MAP = {
     "Hy-MT2-1.8B": {
@@ -323,6 +332,14 @@ LLAMA_MODEL_MAP = {
     "Hy-MT3-7B":{
         "url":"/tencent/Hy-MT3-7B-GGUF/resolve/main/Hy-MT3-7B-Q8_0.gguf?download=true",
         "file":"tencent/Hy-MT3-7B-Q8_0.gguf"
+    },
+    "Hy-MT3-30B-A3B":{
+        "url":"/tencent/Hy-MT3-30B-A3B-GGUF/resolve/main/Hy-MT3-30B-A3B-Q8_0.gguf?download=true",
+        "file":"tencent/Hy-MT3-30B-A3B-Q8_0.gguf"
+    },
+    "Index-Translate-9B":{
+        "url":"/IndexTeam/Index-Translate-9B-GGUF/resolve/main/Index-Translate-9B.Q8_0.gguf?download=true",
+        "file":"indexteam/Index-Translate-9B.Q8_0.gguf"
     }
 }
 
