@@ -1,5 +1,4 @@
 import platform
-import sys
 import time
 from pathlib import Path
 import shutil, os
@@ -51,12 +50,6 @@ def check_and_down_hf(model_id, repo_id, local_dir, callback=None, allow_list=No
     Path(local_dir).mkdir(exist_ok=True, parents=True)
     global _original_http_get
     from .help_misc import is_connect_hf
-    ishf = is_connect_hf()
-    if model_id and model_id in FASTER_MODELS_DICT and not ishf:
-        logger.debug(f'从 modelscope.cn 下载模型 {model_id=}')
-        return check_and_down_ms(FASTER_MODELS_DICT[
-                                     model_id] if model_id != 'distil-large-v3.5' else 'iBoostAI/distil-whisper-distil-large-v3.5-ct2',
-                                 callback=callback, local_dir=local_dir)
 
     import huggingface_hub.file_download as hf_fd
     if not _original_http_get:
@@ -131,7 +124,7 @@ def check_and_down_hf(model_id, repo_id, local_dir, callback=None, allow_list=No
                 local_files_only=True
             )
         except LocalEntryNotFoundError:
-
+            is_connect_hf()
             # 线程锁，避免同时多个下载或其他线程也在下载
             if callback:
                 callback(' wait get download lock...')
@@ -485,31 +478,3 @@ def check_and_down_ms(model_id, callback=None, local_dir=None, allow_patterns=No
         ms_sd._download_file_lists = _orig_download_file_lists
     return True
 
-def down_llamacpp_bin(process_callback=None):
-
-    srv_name = "llama-server.exe" if _os == 'Windows' else 'llama-server'
-    p = Path(f'{ROOT_DIR}/llama_cpp/{srv_name}')
-    if p.exists():
-        return True
-
-    from videotrans.configure.constants import (
-        LLAMA_CPP_LINUX_VULKAN_HF,
-        LLAMA_CPP_WIN_VULKAN_HF,
-        LLAMA_CPP_MAC_HF,
-    )
-    urls = {
-        "Windows": LLAMA_CPP_WIN_VULKAN_HF,
-        "Linux": LLAMA_CPP_LINUX_VULKAN_HF,
-        "Darwin":LLAMA_CPP_MAC_HF
-    }
-    if _os not in urls:
-        return False
-    down_zip(f'{ROOT_DIR}/llama_cpp', urls[_os], callback=process_callback)
-    if _os in ['Linux','Darwin']:
-        for f in Path(f'{ROOT_DIR}/llama_cpp').iterdir():
-            if f.is_file() and not f.is_symlink() and f.name.startswith(('llama', 'ggml')):
-                try:
-                    f.chmod(f.stat().st_mode | 0o755)
-                except OSError:
-                    pass
-    return p.exists()

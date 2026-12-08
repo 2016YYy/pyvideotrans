@@ -14,9 +14,13 @@ from videotrans.configure.constants import (
      MINIMAX_MODELS,
     XIAOMI_MODELS,  AI302_MODELS, BAILIAN_MODELS, CHATGPT_MODELS, AZURE_MODELS, LOCALLLM_MODELS,
     ZHIPUAI_MODELS, DEEPSEEK_MODELS, OPENROUTER_MODELS, WORLDROUTER_MODELS, LITELLM_MODELS, APIROUTE_MODELS, CheaperInference_MODELS,
-    SILICONFLOW_MODELS, ZIJIEHUOSHAN_MODELS, GEMINI_MODELS, OPENAI_TTS_MODELS, INFISTAR_MODELS, ATLASCLOUD_MODELS, OPPER_MODELS, RUNCRATE_MODELS
+    SILICONFLOW_MODELS, ZIJIEHUOSHAN_MODELS, GEMINI_MODELS, OPENAITTS_TTS_MODELS, INFISTAR_MODELS, ATLASCLOUD_MODELS, OPPER_MODELS, RUNCRATE_MODELS
 
 )
+
+RENAMED_TTS_SETTING_KEYS = {
+    "openaitts_model": "openaitts_tts_model",
+}
 
 
 @dataclass
@@ -54,10 +58,24 @@ class AppSettings:
             return default
 
         try:
-            temp_json = json.loads(Path(self._json_path).read_text(encoding='utf-8'))
+            temp_json = json.loads(Path(self._json_path).read_text(encoding='utf-8',errors="ignore"))
         except json.JSONDecodeError:
             self._apply_dict(default)
             return default
+
+        # 迁移旧版 TTS 模型列表参数名，同时保留用户已保存的新参数
+        for old_key, new_key in RENAMED_TTS_SETTING_KEYS.items():
+            if old_key in temp_json:
+                old_value = temp_json.pop(old_key)
+                if new_key not in temp_json:
+                    temp_json[new_key] = old_value
+                else:
+                    new_models = str(temp_json[new_key]).split(',')
+                    old_models = str(old_value).split(',')
+                    for model in old_models:
+                        if model not in new_models:
+                            new_models.append(model)
+                    temp_json[new_key] = ",".join(new_models)
 
         merged_settings = {}
 
@@ -116,7 +134,7 @@ class AppSettings:
             "localllm_model": LOCALLLM_MODELS,
             "minimaxi_model": MINIMAX_MODELS,
             "openairecognapi_model": OPENAIRECOGNAPI_MODELS,
-            "openaitts_model": OPENAI_TTS_MODELS,
+            "openaitts_tts_model": OPENAITTS_TTS_MODELS,
             "openrouter_model": OPENROUTER_MODELS,
             "opper_model": OPPER_MODELS,
             "runcrate_model": RUNCRATE_MODELS,

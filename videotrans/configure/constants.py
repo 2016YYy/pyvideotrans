@@ -32,7 +32,7 @@ QWEN_ASR_LOCAL_MODELS = '1.7B,0.6B'
 ELEVENLABS_ASR_MODELS = 'scribe_v2'
 DEEPGRAM_ASR_MODELS = "nova-3,nova-2,whisper-large"
 GEMINI_ASR_MODELS = "gemini-3.5-transcribe"
-WHISPER_CPP_MODELS = "ggml-tiny.bin,ggml-base.bin,ggml-small.bin,ggml-medium.bin,ggml-large-v1.bin,ggml-large-v2.bin,ggml-large-v3.bin,ggml-large-v3-turbo.bin"
+CRISPASR_MODELS = "cohere-transcribe-2.0-nano,cohere-transcribe-2.0,ggml-tiny.bin,ggml-base.bin,ggml-small.bin,ggml-medium.bin,ggml-large-v1.bin,ggml-large-v2.bin,ggml-large-v3.bin,ggml-large-v3-turbo.bin"
 QWEN_ASR_MODELS = 'qwen3-asr-flash,qwen-audio-3.0-asr-flash,fun-asr-flash-2026-06-15'
 OPENAIRECOGNAPI_MODELS = "whisper-1,gpt-transcribe,gpt-4o-transcribe,gpt-4o-mini-transcribe,gpt-4o-transcribe-diarize"
 OPENROUTER_ASR_MODELS = "microsoft/mai-transcribe-2,microsoft/mai-transcribe-1.5,nvidia/nemotron-3.5-asr-streaming-multilingual-0.6b,nvidia/parakeet-tdt-0.6b-v3,mistralai/voxtral-small-24b-2507-stt,mistralai/voxtral-mini-3b-2507,mistralai/voxtral-mini-transcribe,qwen/qwen3-asr-1.7b,qwen/qwen3-asr-0.6b,qwen/qwen3-asr-flash-2026-02-10,openai/gpt-4o-mini-transcribe,openai/gpt-transcribe,openai/whisper-large-v3-turbo,openai/whisper-large-v3,openai/gpt-4o-transcribe,openai/whisper-1,fish-audio/transcribe-1,x-ai/grok-stt-1.0,deepgram/nova-3,meta/muse-voice-transcribe-1.0,"
@@ -44,6 +44,18 @@ MINIMAX_ASR_MODELS = "asr-1.0"
 XIAOMO_ASR_MODELS = "mimo-v2.5-asr"
 ZHIPUAI_ASR_MODELS = "glm-asr-2512"
 
+# crispasr 虽支持模型众多，但不同模型支持参数不同、行为不同，例如是否支持模型原生字级时间戳输出、是否支持长音频输入等差异过大，简单起见仅支持 whisper变体及 cohere-transcribe-2.0-nano
+CRISPASR_MODEL_MAP={
+    "cohere-transcribe-2.0-nano":{
+        "url":"/cstr/cohere-transcribe-2.0-nano-GGUF/resolve/main/cohere-transcribe-2-nano-q8_0.gguf?download=true",
+        "file":"cohere-transcribe-2-nano-q8_0.gguf"
+    },
+    "cohere-transcribe-2.0":{
+        "url":"/cstr/cohere-transcribe-2.0-GGUF/resolve/main/cohere-transcribe-2-q8_0.gguf?download=true",
+        "file":"cohere-transcribe-2-q8_0.gguf"
+    }
+
+}
 AUDIOCPP_ASR_MODELS = {
     "fun_asr_nano": {
         "url": "/FunAudioLLM/Fun-ASR-Nano-2512-GGUF/resolve/main/fun-asr-nano-2512-q8_0.gguf?download=true",  # 下载地址
@@ -172,10 +184,10 @@ INFISTAR_MODELS = "gpt-5.4-mini,deepseek-v4-flash,gpt-5.4,claude-sonnet-5,gemini
 # ---------TTS 语音合成模型=====================================================
 GEMINI_TTS_MODELS = "gemini-3.8-flash-tts"
 BAILIAN_TTS_MODELS = 'qwen3-tts-flash,qwen3-tts-instruct-flash,qwen-tts-latest,qwen-tts'
-OPENAI_TTS_MODELS = "tts-1,tts-1-hd,gpt-4o-mini-tts"
+OPENAITTS_TTS_MODELS = "tts-1,tts-1-hd,gpt-4o-mini-tts"
 OPENROUTER_TTS_MODELS = "qwen/qwen-audio-3.0-tts-flash,qwen/qwen-audio-3.0-tts-plus,microsoft/mai-voice-2-flash,x-ai/grok-voice-tts-1.0,google/gemini-3.8-flash-tts,google/gemini-3.8-flash-lite-tts,deepgram/flux-tts:free,canopylabs/orpheus-3b-0.1-ft,hexgrad/kokoro-82m,mistralai/voxtral-mini-tts-2603"
 SILICONFLOW_TTS_MODELS = "fnlp/MOSS-TTSD-v0.5,FunAudioLLM/CosyVoice2-0.5B"
-MINIMAX_TTS_MODELS = "speech-2.8-hd,speech-2.8-turbo,speech-2.6-hd,speech-2.6-turbo,speech-02-hd,speech-02-turbo"
+MINIMAXI_TTS_MODELS = "speech-2.8-hd,speech-2.8-turbo,speech-2.6-hd,speech-2.6-turbo,speech-02-hd,speech-02-turbo"
 ELEVENLABS_TTS_MODELS = "eleven_v4,eleven_v3,eleven_multilingual_v2"
 XIAOMI_TTS_MODELS = 'mimo-v2.5-tts'
 FISHAUDIO_TTS_MODELS = 's3-pro,s3-pro-free,s2.1-pro,s2-pro,s2.1-pro-free,drama-3'
@@ -242,12 +254,13 @@ no_proxy = ",".join([
 
 # -------------模型下载地址===========================================
 # 统一上传到  huggingface.co ，方便中国大陆直接使用国内镜像站 hf-mirror.com, github.com 国内下载极慢，几KB/s,无权威镜像站
-# whisper.cpp windows cuda 内层有 whisper-cpp 文件夹 .zip
-WHISPER_CPP_URL_HF = '/mortimerme/repocollect/resolve/main/whisper-cpp-win32.zip?download=true'
+# crispasr windows cuda 内层无 文件夹 .zip
+CRISPASR_URL_HF = '/mortimerme/repocollect/resolve/main/crispasr-win-cuda126.zip?download=true'
 # windows vulkan .zip
-WHISPER_CPP_VULKAN_URL_HF = '/mortimerme/repocollect/resolve/main/whisper-cpp-win32-vulkan.zip?download=true'
+CRISPASR_VULKAN_URL_HF = '/mortimerme/repocollect/resolve/main/crispasr-win-vulkan.zip?download=true'
 # linux cuda gz
-WHISPER_CPP_LINUX_URL_HF = '/mortimerme/repocollect/resolve/main/whisper-cpp-linux.tar.gz?download=true'
+CRISPASR_LINUX_URL_HF = '/mortimerme/repocollect/resolve/main/crispasr-linux-vulkan.tar.gz?download=true'
+CRISPASR_DARWIN_URL_HF = '/mortimerme/repocollect/resolve/main/crispasr-macos-arm64.tar.gz?download=true'
 
 # 内置说话人下载地址
 BUILTINT_URL_HF = [
@@ -286,7 +299,7 @@ OMNILINGUAL_URL_HF = '/mortimerme/repocollect/resolve/main/omnilingual.zip?downl
 REALTIME_URL_HF = '/mortimerme/repocollect/resolve/main/realtimestt.zip?download=true'
 
 # whisper.cpp 模型下载地址
-WHISPERCPP_MODEL_URL_HF = '/ggerganov/whisper.cpp/resolve/main/{}?download=true'
+CRISPASR_MODEL_URL_HF = '/ggerganov/whisper.cpp/resolve/main/{}?download=true'
 
 # spacy_ontonotes.zip
 SPACY_URL_HF = '/mortimerme/repocollect/resolve/main/spacy_ontonotes.zip?download=true'
@@ -305,7 +318,6 @@ AUDIO_CPP_MELBAND = "/audio-cpp/audio.cpp-gguf/resolve/main/Mel-Band-RoFormer-GG
 AUDIO_CPP_BS = "/audio-cpp/audio.cpp-gguf/resolve/main/BS-RoFormer-ep368-GGUF/bs-roformer-ep368-q8_0.gguf?download=true"
 ZIPENHANCER_HF = "/mortimerme/repocollect/resolve/main/zipenhancer.safetensors?download=true"
 
-HYMT2_GGUF_HF = "/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q8_0.gguf?download=true"
 
 # llama  无内层目录，直接解压到 llama_cpp
 # llama mac arm64 .gz
@@ -343,28 +355,13 @@ LLAMA_MODEL_MAP = {
     }
 }
 
+RUBBERBAN_WIN="/mortimerme/repocollect/resolve/main/rubberband-win.zip?download=true"
+
 # ----------Rubberband 库安装提示------------------
 INSTALL_RUBBERBAND_TIPS = """Windows: For Windows systems, please download the file, extract it, and place it in the ffmpeg folder in the current directory. Use a better audio acceleration algorithm\nhttps://breakfastquay.com/files/releases/rubberband-4.0.0-gpl-executable-windows.zip
 Darwin: `brew install rubberband`  and  `uv add pyrubberband` Use a better audio acceleration algorithm
 Linux: `sudo apt install rubberband-cli libsndfile1-dev` and `uv add pyrubberband`  Use a better audio acceleration algorithm"""
 
-CONTEXT_INFO_PROMPT = """
-# GLOBAL CONTEXT REFERENCE (STRICTLY READ-ONLY)
-
-Below inside `<GLOBAL_REFERENCE_CONTEXT>` is the **complete, full-length original transcript** of the entire video.
-
-### CRITICAL RULES FOR USING THIS REFERENCE:
-1. **READ-ONLY BACKGROUND CONTEXT ONLY**:
-   - This full script is provided EXCLUSIVELY to help you understand the broader story, resolve ambiguous pronouns (e.g., who "he/she/it" refers to), infer speaker tone, and see complete sentences that may have been cut off at chunk boundaries.
-2. **DO NOT TRANSLATE OR REPRODUCE THIS REFERENCE**:
-   - **STRICT PROHIBITION**: Do NOT translate, quote, summarize, or reproduce any part of `<GLOBAL_REFERENCE_CONTEXT>`.
-   - Outputting any block from outside the `<INPUT>` section is a critical system failure.
-3. **YOUR EXCLUSIVE TRANSLATION TARGET IS `<INPUT>`**:
-   - You must ONLY translate and output the subset of subtitle blocks provided inside `<INPUT>`.
-   - Your final output count, index numbers, and timestamps must match `<INPUT>` and `<INPUT>` ALONE.
-
-
-"""
 
 # ass 硬字幕样式
 DEFAULT_STYLE = {
