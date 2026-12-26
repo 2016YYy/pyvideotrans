@@ -203,7 +203,8 @@ def resegment(*, texts, language='en', max_speech_ms=6000, min_speech_ms=3000, l
     _write_log(logs_file, json.dumps({"type": "logs", "text": f'Resegment:start'}))
     all_words = _get_words(texts)
     if words_file:
-        Path(words_file).write_text(json.dumps(all_words, indent=4, ensure_ascii=False))
+        # Windows 上默认使用系统编码，多数系统编码无法写入 origin_end，且说话人分离时按 utf-8 读取，因此必须指定 utf-8
+        Path(words_file).write_text(json.dumps(all_words, indent=4, ensure_ascii=False), encoding="utf-8")
     # 某些特殊情况下，whisper返回数据中存在 text 但 words 为空，即不存在字级时间戳
     if not all_words or no_resegment:
         return _nowords(texts)
@@ -299,7 +300,7 @@ def resegment(*, texts, language='en', max_speech_ms=6000, min_speech_ms=3000, l
 
     # 最后剩余
     if current_chunk:
-        if final_segments and (prev_word_end_ms - chunk_start_ms < min_speech_ms/2) and (chunk_start_ms-final_segments[-1]['end'] < FORCE_SPLIT_MS):
+        if final_segments and (prev_word_end_ms - chunk_start_ms < min_speech_ms*0.8) and (chunk_start_ms-final_segments[-1]['end'] < FORCE_SPLIT_MS):
             final_segments[-1]['text'] += (" " if use_space else '') + _build_text(current_chunk, use_space)
             final_segments[-1]['end'] = prev_word_end_ms
         else:
@@ -313,7 +314,7 @@ def resegment(*, texts, language='en', max_speech_ms=6000, min_speech_ms=3000, l
     _len = len(final_segments)
     for idx, seg in enumerate(final_segments):
         # 第一个直接 append 或 当前大于最小/2，直接 append
-        is_allow_seg=seg['end'] - seg['start'] >= min_speech_ms/2
+        is_allow_seg=seg['end'] - seg['start'] >= min_speech_ms*0.8
         if not _merged or  is_allow_seg:
             _merged.append(seg)
             continue
