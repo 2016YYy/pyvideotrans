@@ -41,7 +41,7 @@ def is_srt_string(input_text: str) -> bool:
     if len(text_lines) < 3:
         return False
     first_line_pattern = r'^\d+$'
-    second_line_pattern = r'^\s*?\d{1,2}:\d{1,2}:\d{1,2}(\W\d+)?\s*-->\s*\d{1,2}:\d{1,2}:\d{1,2}(\W\d+)?\s*$'
+    second_line_pattern = r'^\s*?\d+:\d{1,2}:\d{1,2}(\W\d+)?\s*-->\s*\d+:\d{1,2}:\d{1,2}(\W\d+)?\s*$'
     if not re.match(first_line_pattern, text_lines[0].strip()) or not re.match(second_line_pattern,
                                                                                 text_lines[1].strip()):
         return False
@@ -67,13 +67,16 @@ def delete_ellipsis(text):
     return re.sub(r'^(?:…+|\.{2,})|(?:…+|\.{2,})$', '', text.strip()).strip()
 
 
-def _clean_subtitle_text(text: str) -> str:
+def _clean_subtitle_text(text: str, *, is_srt: bool = False) -> str:
     text = re.sub(r'[^\S\n]*</?br(?=[\s/>])[^>]*>[^\S\n]*', '\n', text, flags=re.IGNORECASE)
     text = re.sub(
         r'</?[a-zA-Z]+\b[^>]*>', '', text.replace("\r", '').strip(),
         flags=re.IGNORECASE | re.DOTALL
     )
     text = re.sub(r'<(?:[0-9]{2,}:)?[0-5][0-9]:[0-5][0-9]\.[0-9]{3}>', '', text)
+    if is_srt:
+        # 去掉 FFmpeg 转出的行首定位标签，保留正文中的示例和实体编码的字面量。
+        text = re.sub(r'^[ \t]*(?:\{\\an[1-9]\}[ \t]*)+', '', text, flags=re.MULTILINE)
     text = html.unescape(text)
     return re.sub(r'\n{2,}', '\n', text, flags=re.IGNORECASE | re.DOTALL).strip()
 
@@ -109,11 +112,13 @@ def format_time(s_time="", separate=',') -> str:
         ms = t[1].strip()
     else:
         ms = 0
-    hou = f'{int(hou):02}'
-    min = f'{int(min):02}'[-2:]
-    sec = f'{int(sec):02}'
-    ms = f'{int(str(ms).ljust(3, "0")[:3]):03}'
-    return f"{hou}:{min}:{sec}{separate}{ms}"
+    # Carry overflow instead of truncating it: 125 minutes is 2:05, not
+    # :25, and 75 seconds is 1:15, not an invalid :75 in the output.
+    total_ms = (
+        (int(hou) * 3600 + int(min) * 60 + int(sec)) * 1000
+        + int(str(ms).ljust(3, "0")[:3])
+    )
+    return ms_to_time_string(ms=max(0, total_ms), sepflag=separate)
 
 
 def srt_str_to_listdict(srt_string: str) -> List[SrtItem]:
@@ -173,7 +178,7 @@ def srt_str_to_listdict(srt_string: str) -> List[SrtItem]:
                 else:
                     i += 1
 
-            text = _clean_subtitle_text(('\n'.join(text_lines)).strip())
+            text = _clean_subtitle_text('\n'.join(text_lines), is_srt=not is_webvtt)
             _srtitem = SrtItem(
                 line=len(srt_list) + 1,
                 start_time=int(start_time),
